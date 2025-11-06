@@ -292,14 +292,16 @@ namespace FilamentInventoryDemo
         {
             _inventory = inventory;
             _listener = new HttpListener();
-            _listener.Prefixes.Add("http://localhost:8080/");
+            // Use loopback address and port 8081 to avoid http.sys reservations on some machines
+            _listener.Prefixes.Add("http://127.0.0.1:8081/");
         }
 
         public void Start()
         {
             _listener.Start();
-            Console.WriteLine("Server running at http://localhost:8080/");
-            Console.WriteLine("Open your browser and go to: http://localhost:8080/");
+            var prefix = _listener.Prefixes.Cast<string>().FirstOrDefault() ?? "http://localhost:8081/";
+            Console.WriteLine($"Server running at {prefix}");
+            Console.WriteLine($"Open your browser and go to: {prefix}");
             Console.WriteLine("Press Ctrl+C to stop.\n");
 
             while (true)

@@ -387,6 +387,18 @@
         </div>
       </div>
 
+      <div style="display:flex; align-items:center; gap:12px;">
+        <label for="sort-select" style="color:var(--muted); font-size:12px;">Sort</label>
+        <select id="sort-select"
+          style="padding:8px 10px; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--stroke);">
+          <option value="type">Type (A → Z)</option>
+          <option value="weight-desc">Weight (Largest → Smallest)</option>
+          <option value="weight-asc">Weight (Smallest → Largest)</option>
+          <option value="brand">Brand (A → Z)</option>
+          <option value="color">Color (A → Z)</option>
+        </select>
+      </div>
+
       <div class="view-toggle">
         <button class="view-btn active" data-view="grid">Grid</button>
         <button class="view-btn" data-view="bar">Bar</button>
@@ -474,8 +486,33 @@
 
     // Initial loads deferred until API_URL is declared below.
 
-    const API_URL = 'http://localhost:8080/api';
+    const API_URL = 'http://127.0.0.1:8081/api';
     let currentView = 'grid';
+
+    // Cache the last-fetched inventory so we can re-render with sorting without re-fetching
+    let cachedFilaments = [];
+
+    function sortFilaments(list) {
+      if (!Array.isArray(list)) return [];
+      const modeEl = document.getElementById('sort-select');
+      const mode = modeEl ? modeEl.value : 'type';
+      const arr = list.slice();
+
+      switch (mode) {
+        case 'type':
+          return arr.sort((a, b) => (a.Kind || '').localeCompare(b.Kind || '', undefined, { sensitivity: 'base' }));
+        case 'weight-asc':
+          return arr.sort((a, b) => (a.Kilograms || 0) - (b.Kilograms || 0));
+        case 'weight-desc':
+          return arr.sort((a, b) => (b.Kilograms || 0) - (a.Kilograms || 0));
+        case 'brand':
+          return arr.sort((a, b) => (a.Brand || '').localeCompare(b.Brand || '', undefined, { sensitivity: 'base' }));
+        case 'color':
+          return arr.sort((a, b) => (a.Color || '').localeCompare(b.Color || '', undefined, { sensitivity: 'base' }));
+        default:
+          return arr;
+      }
+    }
 
     function initializeViewToggle() {
       document.querySelectorAll('.view-btn').forEach(btn => {
@@ -494,16 +531,17 @@
       });
     }
 
-    // Initialize view toggle after DOM is loaded
-    initializeViewToggle();
+    // View toggle will be initialized after DOM is loaded
+    document.addEventListener('DOMContentLoaded', initializeViewToggle);
 
     async function loadInventory() {
       try {
         const response = await fetch(`${API_URL}/inventory`);
         const filaments = await response.json();
 
-        displayInventory(filaments);
-        updateStats(filaments);
+        cachedFilaments = Array.isArray(filaments) ? filaments : [];
+        displayInventory(cachedFilaments);
+        updateStats(cachedFilaments);
       } catch (error) {
         console.error('Error loading inventory:', error);
         document.getElementById('inventory').innerHTML =
@@ -513,13 +551,14 @@
 
     function displayInventory(filaments) {
       const container = document.getElementById('inventory');
-
-      if (filaments.length === 0) {
+      if (!filaments || filaments.length === 0) {
         container.innerHTML = '<div class="loading">No filaments in inventory. Add one above!</div>';
         return;
       }
 
-      container.innerHTML = filaments.map(f => {
+      const items = sortFilaments(filaments);
+
+      container.innerHTML = items.map(f => {
         const needsEnclosure = f.HeatedEnclosure;
         const bgColor = getColorValue(f.Color);
         const isLight = isLightColor(bgColor);
@@ -533,6 +572,7 @@
             </header>
             <div class="title" style="color: ${textColor};">${f.Color}</div>
             <div class="amount" style="color: ${textColor};">${f.Kilograms.toFixed(2)} kg</div>
+            <div class="subtitle" style="color: ${textColor};">${f.Brand}</div>
             <div class="band" aria-hidden="true"></div>
             ${needsEnclosure ? `<div class="enclosure-badge" style="background: rgba(${isLight ? '0,0,0' : '255,255,255'}, 0.7); color: ${isLight ? '#fff' : '#111'};">🔥 HEATED</div>` : ''}
           </article>
@@ -791,6 +831,12 @@
         await saveBrand();
       }
     });
+
+    // Re-render inventory when sort changes
+    const sortEl = document.getElementById('sort-select');
+    if (sortEl) {
+      sortEl.addEventListener('change', () => displayInventory(cachedFilaments));
+    }
   </script>
 </body>
 

@@ -86,5 +86,13 @@
     "Color": "RED",
     "Kilograms": 1,
     "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PETG",
+    "Id": "89d813a5-4845-40e2-a918-f27790fb198d",
+    "Brand": "Generic",
+    "Color": "Blue",
+    "Kilograms": 0.9,
+    "HeatedEnclosure": true
   }
 ]

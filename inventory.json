@@ -1,0 +1,66 @@
+[
+  {
+    "Kind": "PLA",
+    "Id": "766d482c-4756-4947-a54f-64f15f1ad4ab",
+    "Brand": "Overture",
+    "Color": "Scarlet Red",
+    "Kilograms": 0.72,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PETG",
+    "Id": "d6c2ce56-8d66-4cee-897c-d56c9257214e",
+    "Brand": "SUNLU",
+    "Color": "Black",
+    "Kilograms": 0.4,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PETG",
+    "Id": "47ba644f-f5b8-49ef-b9b4-9959186489c1",
+    "Brand": "eSUN",
+    "Color": "Clear",
+    "Kilograms": 0.9,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "ABS",
+    "Id": "98f60e5f-3d28-4cda-9d44-b63b10bf43b7",
+    "Brand": "Hatchbox",
+    "Color": "White",
+    "Kilograms": 0.65,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "CarbonFiber",
+    "Id": "81c48248-bb8a-490f-9484-beee4f312997",
+    "Brand": "Bambu",
+    "Color": "Onyx",
+    "Kilograms": 0.25,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "TPU",
+    "Id": "7051ea9e-3240-4096-92d4-8da227d61e70",
+    "Brand": "Inland",
+    "Color": "Neon Green",
+    "Kilograms": 0.3,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "ASA",
+    "Id": "f027501c-325c-4dfc-98b1-97bd4c977544",
+    "Brand": "Prusament",
+    "Color": "Silver",
+    "Kilograms": 0.8,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "ABS",
+    "Id": "e5816fc8-5202-4010-964b-f018afb183cf",
+    "Brand": "eSUN",
+    "Color": "cream",
+    "Kilograms": 2,
+    "HeatedEnclosure": true
+  }
+]
