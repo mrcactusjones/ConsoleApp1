@@ -1,0 +1,90 @@
+[
+  {
+    "Kind": "PLA",
+    "Id": "edc29a2b-ea07-4ccd-8080-b1bc8f4c5191",
+    "Brand": "Unknown",
+    "Color": "Scarlet Red",
+    "Kilograms": 0.72,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PETG",
+    "Id": "6d0d6e6c-afee-4529-a4a0-a2a5ebe80150",
+    "Brand": "Unknown",
+    "Color": "Black",
+    "Kilograms": 0.4,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PETG",
+    "Id": "ad50aba3-95b4-4fe0-b74f-d7e986d6c564",
+    "Brand": "Unknown",
+    "Color": "Clear",
+    "Kilograms": 0.9,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "ABS",
+    "Id": "b4ffb4fa-1e52-4c31-a758-192baaa5e413",
+    "Brand": "Unknown",
+    "Color": "White",
+    "Kilograms": 0.65,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "CarbonFiber",
+    "Id": "10656b2f-e94c-4b83-a969-427a78fa54a6",
+    "Brand": "Unknown",
+    "Color": "Onyx",
+    "Kilograms": 0.25,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "TPU",
+    "Id": "906338d0-0cb5-4cf7-b761-2e09de50a57c",
+    "Brand": "Unknown",
+    "Color": "Neon Green",
+    "Kilograms": 0.3,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "ASA",
+    "Id": "0f894cdf-930a-4493-afe3-56a9986b6427",
+    "Brand": "Unknown",
+    "Color": "Silver",
+    "Kilograms": 0.8,
+    "HeatedEnclosure": true
+  },
+  {
+    "Kind": "TPU",
+    "Id": "70db8663-5452-465e-82f8-e4b7db0df735",
+    "Brand": "Unknown",
+    "Color": "Red",
+    "Kilograms": 0.8,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "PLA",
+    "Id": "e1ed0dac-7f53-4a09-8a0c-7e58e87d4340",
+    "Brand": "Unknown",
+    "Color": "orange",
+    "Kilograms": 0.06,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "ASA",
+    "Id": "c840e988-53b1-48b2-8424-901bef1ea835",
+    "Brand": "Unknown",
+    "Color": "light teal",
+    "Kilograms": 1,
+    "HeatedEnclosure": false
+  },
+  {
+    "Kind": "TPU",
+    "Id": "6c78e32d-3320-437f-954b-f8faec672955",
+    "Brand": "Bambu",
+    "Color": "RED",
+    "Kilograms": 1,
+    "HeatedEnclosure": false
+  }
+]

@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../../../../src/GpaSummarizer"
+		}
+	],
+	"settings": {
+		"dotnet.defaultSolution": "C# projects/ConsoleApp1.sln"
+	}
+}

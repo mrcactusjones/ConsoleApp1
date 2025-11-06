@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Filament Inventory</title>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --text: #f6f6f6;
+      --muted: #b9b9b9;
+      --card: #111218;
+      --stroke: #1f2230;
+      --magenta: #ff2fa7;
+      --scarlet: #f16b6a;
+      --green: #2c8a2e;
+      --purple: #8356ff;
+      --yellow: #ffe400;
+      --blue: #0b53f1;
+      --orange: #ff8c00;
+      --cyan: #00d4ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans";
+      background: var(--bg);
+      color: var(--text);
+      padding: 48px 24px 64px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 56px;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--stroke);
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: var(--magenta);
+      color: white;
+    }
+
+    .view-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .stat-box {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--stroke);
+    }
+
+    .stat-box .label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .add-section {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      margin-bottom: 32px;
+    }
+
+    .add-section h2 {
+      margin: 0 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--magenta);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+    }
+
+    button {
+      background: var(--magenta);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #e02796;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .grid.bar-mode {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.bar-mode {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+    }
+
+    .card {
+      position: relative;
+      background: #fff;
+      color: #111;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 200px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .06);
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+    }
+
+    .bar-mode .card {
+      min-height: 140px;
+    }
+
+    .card header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 14px 14px 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      z-index: 3;
+      position: relative;
+    }
+
+    .type-badge {
+      color: #333;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .delete-btn {
+      background: rgba(0, 0, 0, 0.06);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: rgba(220, 53, 69, 0.9);
+      color: white;
+    }
+
+    .card .title {
+      padding: 6px 16px 0 16px;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      z-index: 3;
+      position: relative;
+    }
+
+    .card .amount {
+      padding: 0 16px;
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.8;
+      z-index: 3;
+      position: relative;
+    }
+
+    .card .subtitle {
+      margin-top: auto;
+      padding: 10px 16px 14px;
+      font-size: 15px;
+      color: #222;
+      font-style: italic;
+      opacity: .9;
+      z-index: 3;
+      position: relative;
+    }
+
+    .band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .enclosure-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      z-index: 3;
+    }
+
+    /* Color coding by type */
+    .PLA .band {
+      background: var(--magenta);
+    }
+
+    .ABS .band {
+      background: var(--scarlet);
+    }
+
+    .PETG .band {
+      background: var(--green);
+    }
+
+    .TPU .band {
+      background: var(--purple);
+    }
+
+    .ASA .band {
+      background: var(--yellow);
+    }
+
+    .CarbonFiber .band {
+      background: linear-gradient(135deg, var(--blue) 0 50%, var(--cyan) 50%);
+    }
+
+    /* Dynamic color from filament data */
+    .card[data-color] .band {
+      background: var(--filament-color) !important;
+    }
+
+    .light-text .subtitle {
+      color: #111;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Filament Inventory</h1>
+
+    <div class="controls">
+      <div class="stats" id="stats">
+        <div class="stat-box">
+          <div class="label">Total Filaments</div>
+          <div class="value" id="total-count">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Total Weight</div>
+          <div class="value" id="total-weight">0 kg</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Needs Enclosure</div>
+          <div class="value" id="enclosure-count">0</div>
+        </div>
+      </div>
+
+      <div class="view-toggle">
+        <button class="view-btn active" data-view="grid">Grid</button>
+        <button class="view-btn" data-view="bar">Bar</button>
+      </div>
+    </div>
+
+    <div class="add-section">
+      <h2>Add New Filament</h2>
+      <form id="add-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" required>
+              <option value="PLA">PLA</option>
+              <option value="ABS">ABS</option>
+              <option value="PETG">PETG</option>
+              <option value="TPU">TPU</option>
+              <option value="ASA">ASA</option>
+              <option value="CarbonFiber">Carbon Fiber</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="brand">Brand</label>
+            <select id="brand" required>
+              <option value="">Select brand...</option>
+            </select>
+            <button type="button" id="add-brand-btn" style="margin-top:8px; width:100%; background:var(--stroke);">Add
+              New Brand</button>
+          </div>
+          <div class="form-group">
+            <label for="color">Color</label>
+            <input type="text" id="color" placeholder="e.g., Scarlet Red" required>
+          </div>
+          <div class="form-group">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" step="0.01" min="0.01" placeholder="0.75" required>
+          </div>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="heated">
+          <label for="heated" style="text-transform:none; margin:0;">Requires Heated Enclosure</label>
+        </div>
+        <button type="submit" style="margin-top:16px;">Add Filament</button>
+      </form>
+    </div>
+
+    <!-- Add New Brand Modal -->
+    <div id="brand-modal"
+      style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+      <div
+        style="background:var(--card); padding:32px; border-radius:14px; border:1px solid var(--stroke); max-width:400px; width:90%;">
+        <h2 style="margin:0 0 20px; font-size:20px;">Add New Brand</h2>
+        <input type="text" id="new-brand-input" placeholder="Enter brand name" style="margin-bottom:16px;">
+        <div style="display:flex; gap:12px;">
+          <button id="save-brand-btn" style="flex:1;">Add Brand</button>
+          <button id="cancel-brand-btn" style="flex:1; background:var(--stroke);">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="inventory" class="grid">
+      <div class="loading">Loading inventory...</div>
+    </div>
+  </div>
+
+  <script>
+    const brandSelect = document.getElementById('brand');
+
+    async function loadBrands() {
+      try {
+        const response = await fetch(`${API_URL}/brands`);
+        const brands = await response.json();
+        brandSelect.innerHTML = '<option value="">Select brand…</option>';
+        brands.forEach(brand => {
+          const opt = document.createElement('option');
+          opt.value = brand;
+          opt.textContent = brand;
+          brandSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Error loading brands:', err);
+        brandSelect.innerHTML = '<option value="">Unable to load brands</option>';
+      }
+    }
+
+    // Initial loads deferred until API_URL is declared below.
+
+    const API_URL = 'http://localhost:8080/api';
+    let currentView = 'grid';
+
+    // View toggle functionality
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+
+        const grid = document.getElementById('inventory');
+        if (currentView === 'bar') {
+          grid.classList.add('bar-mode');
+        } else {
+          grid.classList.remove('bar-mode');
+        }
+      });
+    });
+
+    async function loadInventory() {
+      try {
+        const response = await fetch(`${API_URL}/inventory`);
+        const filaments = await response.json();
+
+        displayInventory(filaments);
+        updateStats(filaments);
+      } catch (error) {
+        console.error('Error loading inventory:', error);
+        document.getElementById('inventory').innerHTML =
+          '<div class="loading">Error loading inventory. Make sure the C# program is running!</div>';
+      }
+    }
+
+    function displayInventory(filaments) {
+      const container = document.getElementById('inventory');
+
+      if (filaments.length === 0) {
+        container.innerHTML = '<div class="loading">No filaments in inventory. Add one above!</div>';
+        return;
+      }
+
+      container.innerHTML = filaments.map(f => {
+        const needsEnclosure = f.HeatedEnclosure;
+        const bgColor = getColorValue(f.Color);
+        const isLight = isLightColor(bgColor);
+        const textColor = isLight ? '#111' : '#fff';
+
+        return `
+          <article class="card ${f.Kind}" data-color="${f.Color}" style="--filament-color: ${bgColor};">
+            <header>
+              <div class="type-badge" style="color: ${textColor}; background: rgba(${isLight ? '0,0,0' : '255,255,255'}, 0.15);">${f.Kind}</div>
+              <button class="delete-btn" style="color: ${textColor}; background: rgba(${isLight ? '0,0,0' : '255,255,255'}, 0.15);" onclick="deleteFilament('${f.Id}')">Remove</button>
+            </header>
+            <div class="title" style="color: ${textColor};">${f.Color}</div>
+            <div class="amount" style="color: ${textColor};">${f.Kilograms.toFixed(2)} kg</div>
+            <div class="band" aria-hidden="true"></div>
+            ${needsEnclosure ? `<div class="enclosure-badge" style="background: rgba(${isLight ? '0,0,0' : '255,255,255'}, 0.7); color: ${isLight ? '#fff' : '#111'};">🔥 HEATED</div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getColorValue(colorName) {
+      // Common color names to hex
+      const colorMap = {
+        'silver': '#C0C0C0',
+        'scarlet red': '#DC143C',
+        'black': '#1a1a1a',
+        'clear': '#e8f4f8',
+        'white': '#F5F5F5',
+        'onyx': '#353839',
+        'neon green': '#39FF14',
+        'gold': '#FFD700',
+        'red': '#FF0000',
+        'blue': '#0000FF',
+        'green': '#00FF00',
+        'yellow': '#FFFF00',
+        'orange': '#FFA500',
+        'purple': '#800080',
+        'pink': '#FFC0CB',
+        'brown': '#A52A2A',
+        'gray': '#808080',
+        'grey': '#808080',
+        'cyan': '#00FFFF',
+        'magenta': '#FF00FF',
+        'beige': '#F5F5DC',
+        'tan': '#D2B48C',
+        'olive': '#808000',
+        'navy': '#000080',
+        'teal': '#008080',
+        'maroon': '#800000',
+        'lime': '#00FF00',
+        'aqua': '#00FFFF',
+        'fuchsia': '#FF00FF',
+        'indigo': '#4B0082',
+        'violet': '#EE82EE',
+        'turquoise': '#40E0D0',
+        'coral': '#FF7F50',
+        'salmon': '#FA8072',
+        'peach': '#FFE5B4',
+        'mint': '#98FF98',
+        'lavender': '#E6E6FA',
+        'rose': '#FF007F',
+        'crimson': '#DC143C',
+        'burgundy': '#800020'
+      };
+
+      const normalized = colorName.toLowerCase().trim();
+
+      // Check exact match first
+      if (colorMap[normalized]) {
+        return colorMap[normalized];
+      }
+
+      // Check if color name contains a known color
+      for (const [name, hex] of Object.entries(colorMap)) {
+        if (normalized.includes(name)) {
+          return hex;
+        }
+      }
+
+      // Try to use CSS color names directly (browser will handle it)
+      const testDiv = document.createElement('div');
+      testDiv.style.color = colorName;
+      document.body.appendChild(testDiv);
+      const computedColor = window.getComputedStyle(testDiv).color;
+      document.body.removeChild(testDiv);
+
+      // If browser recognized it, convert RGB to hex
+      if (computedColor && computedColor !== 'rgb(0, 0, 0)') {
+        const rgbMatch = computedColor.match(/\d+/g);
+        if (rgbMatch) {
+          const r = parseInt(rgbMatch[0]).toString(16).padStart(2, '0');
+          const g = parseInt(rgbMatch[1]).toString(16).padStart(2, '0');
+          const b = parseInt(rgbMatch[2]).toString(16).padStart(2, '0');
+          return `#${r}${g}${b}`;
+        }
+      }
+
+      // If still not found, generate a color from the string
+      return stringToColor(colorName);
+    }
+
+    function stringToColor(str) {
+      // Generate a consistent color based on the string
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+
+      // Convert to HSL for better color distribution
+      const h = Math.abs(hash % 360);
+      const s = 65 + (Math.abs(hash) % 20); // 65-85% saturation
+      const l = 45 + (Math.abs(hash >> 8) % 15); // 45-60% lightness
+
+      return hslToHex(h, s, l);
+    }
+
+    function hslToHex(h, s, l) {
+      s /= 100;
+      l /= 100;
+
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = l - c / 2;
+
+      let r = 0, g = 0, b = 0;
+
+      if (h >= 0 && h < 60) { r = c; g = x; b = 0; }
+      else if (h >= 60 && h < 120) { r = x; g = c; b = 0; }
+      else if (h >= 120 && h < 180) { r = 0; g = c; b = x; }
+      else if (h >= 180 && h < 240) { r = 0; g = x; b = c; }
+      else if (h >= 240 && h < 300) { r = x; g = 0; b = c; }
+      else if (h >= 300 && h < 360) { r = c; g = 0; b = x; }
+
+      const toHex = (n) => {
+        const hex = Math.round((n + m) * 255).toString(16);
+        return hex.length === 1 ? '0' + hex : hex;
+      };
+
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function isLightColor(hexColor) {
+      // Convert hex to RGB and calculate luminance
+      const hex = hexColor.replace('#', '');
+      const r = parseInt(hex.substr(0, 2), 16);
+      const g = parseInt(hex.substr(2, 2), 16);
+      const b = parseInt(hex.substr(4, 2), 16);
+
+      // Calculate relative luminance
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+      return luminance > 0.5;
+    }
+
+    function updateStats(filaments) {
+      const totalCount = filaments.length;
+      const totalWeight = filaments.reduce((sum, f) => sum + f.Kilograms, 0);
+      const enclosureCount = filaments.filter(f => f.HeatedEnclosure).length;
+
+      document.getElementById('total-count').textContent = totalCount;
+      document.getElementById('total-weight').textContent = totalWeight.toFixed(2) + ' kg';
+      document.getElementById('enclosure-count').textContent = enclosureCount;
+    }
+
+    async function deleteFilament(id) {
+      if (!confirm('Remove this filament from inventory?')) return;
+
+      try {
+        const response = await fetch(`${API_URL}/filament/${id}`, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          loadInventory();
+        }
+      } catch (error) {
+        console.error('Error deleting filament:', error);
+        alert('Error removing filament!');
+      }
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        kind: document.getElementById('type').value,
+        brand: document.getElementById('brand').value,
+        color: document.getElementById('color').value,
+        kilograms: parseFloat(document.getElementById('weight').value),
+        heatedEnclosure: document.getElementById('heated').checked
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/filament`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          document.getElementById('add-form').reset();
+          loadInventory();
+        }
+      } catch (error) {
+        console.error('Error adding filament:', error);
+        alert('Error adding filament!');
+      }
+    });
+
+    // Load inventory on page load
+    loadInventory();
+    // Load inventory and brands on page load
+    loadInventory();
+    loadBrands();
+
+    // Refresh every 10 seconds to catch external changes
+    setInterval(loadInventory, 10000);
+
+    // Add Brand button functionality
+    document.getElementById('add-brand-btn').addEventListener('click', () => {
+      document.getElementById('brand-modal').style.display = 'flex';
+      document.getElementById('new-brand-input').focus();
+    });
+
+    document.getElementById('cancel-brand-btn').addEventListener('click', () => {
+      document.getElementById('brand-modal').style.display = 'none';
+      document.getElementById('new-brand-input').value = '';
+    });
+
+    async function saveBrand() {
+      const newBrand = document.getElementById('new-brand-input').value.trim();
+      if (!newBrand) return;
+
+      try {
+        const response = await fetch(`${API_URL}/brand`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: newBrand })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          document.getElementById('brand-modal').style.display = 'none';
+          document.getElementById('new-brand-input').value = '';
+          await loadBrands();
+          // Focus back on the brand select after adding
+          document.getElementById('brand').focus();
+        } else {
+          throw new Error('Failed to add brand');
+        }
+      } catch (error) {
+        console.error('Error adding brand:', error);
+        alert('Error adding brand!');
+      }
+    }
+
+    document.getElementById('save-brand-btn').addEventListener('click', saveBrand);
+
+    // Handle Enter key in the new brand input
+    document.getElementById('new-brand-input').addEventListener('keypress', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        await saveBrand();
+      }
+    });
+  </script>
+</body>
+
+</html>
