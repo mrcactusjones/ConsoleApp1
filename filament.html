@@ -477,21 +477,25 @@
     const API_URL = 'http://localhost:8080/api';
     let currentView = 'grid';
 
-    // View toggle functionality
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentView = btn.dataset.view;
+    function initializeViewToggle() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentView = btn.dataset.view;
 
-        const grid = document.getElementById('inventory');
-        if (currentView === 'bar') {
-          grid.classList.add('bar-mode');
-        } else {
-          grid.classList.remove('bar-mode');
-        }
+          const grid = document.getElementById('inventory');
+          if (currentView === 'bar') {
+            grid.classList.add('bar-mode');
+          } else {
+            grid.classList.remove('bar-mode');
+          }
+        });
       });
-    });
+    }
+
+    // Initialize view toggle after DOM is loaded
+    initializeViewToggle();
 
     async function loadInventory() {
       try {
@@ -775,7 +779,10 @@
       }
     }
 
-    document.getElementById('save-brand-btn').addEventListener('click', saveBrand);
+    document.getElementById('save-brand-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await saveBrand();
+    });
 
     // Handle Enter key in the new brand input
     document.getElementById('new-brand-input').addEventListener('keypress', async (e) => {

@@ -90,6 +90,15 @@ namespace FilamentInventoryDemo
         private const string SaveFile = "inventory.json";
         private const string BrandsFile = "brands.json";
 
+        public void AddBrand(string brand)
+        {
+            if (string.IsNullOrWhiteSpace(brand))
+                throw new ArgumentException("Brand name cannot be empty");
+
+            _brands.Add(brand);
+            SaveBrands();
+        }
+
         public IReadOnlyList<Filament> Items => _items.AsReadOnly();
         public IReadOnlyCollection<string> Brands => _brands.OrderBy(b => b).ToList().AsReadOnly();
 
@@ -339,6 +348,10 @@ namespace FilamentInventoryDemo
                 {
                     RemoveFilament(request, response);
                 }
+                else if (request.Url.AbsolutePath == "/api/brand" && request.HttpMethod == "POST")
+                {
+                    AddBrand(request, response);
+                }
                 else
                 {
                     response.StatusCode = 404;
@@ -438,7 +451,7 @@ namespace FilamentInventoryDemo
 
         private void RemoveFilament(HttpListenerRequest request, HttpListenerResponse response)
         {
-            var path = request.Url.AbsolutePath;
+            var path = request.Url?.AbsolutePath ?? "";
             var idStr = path.Substring(path.LastIndexOf('/') + 1);
 
             if (Guid.TryParse(idStr, out var id))
@@ -458,6 +471,50 @@ namespace FilamentInventoryDemo
             }
 
             response.Close();
+        }
+
+        private void AddBrand(HttpListenerRequest request, HttpListenerResponse response)
+        {
+            try
+            {
+                using var reader = new StreamReader(request.InputStream);
+                var json = reader.ReadToEnd();
+                var data = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json);
+
+                if (!data.TryGetValue("name", out var brandElement))
+                {
+                    throw new Exception("Brand name is required");
+                }
+
+                var brandName = brandElement.GetString();
+                if (string.IsNullOrWhiteSpace(brandName))
+                {
+                    throw new Exception("Brand name cannot be empty");
+                }
+
+                _inventory.AddBrand(brandName);
+
+                Console.WriteLine($"Added new brand: {brandName}");
+
+                var resultJson = JsonSerializer.Serialize(new { success = true });
+                var buffer = Encoding.UTF8.GetBytes(resultJson);
+                response.ContentType = "application/json";
+                response.ContentLength64 = buffer.Length;
+                response.OutputStream.Write(buffer, 0, buffer.Length);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error adding brand: {ex.Message}");
+                var errorJson = JsonSerializer.Serialize(new { success = false, error = ex.Message });
+                var buffer = Encoding.UTF8.GetBytes(errorJson);
+                response.ContentType = "application/json";
+                response.ContentLength64 = buffer.Length;
+                response.OutputStream.Write(buffer, 0, buffer.Length);
+            }
+            finally
+            {
+                response.Close();
+            }
         }
     }
 
